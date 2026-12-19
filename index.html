@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proof &amp; Pace · Math Practice Lab</title>
+  <meta name="description" content="Algebra 1 through Precalculus (with Honors) and AMC / Mu Alpha Theta practice, built in Vanilla JavaScript.">
+
+  <!-- Fonts (optional: the page falls back to system fonts if these fail) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap">
+
+  <!-- KaTeX from a CDN: static files only, so it works on GitHub Pages -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">∂</span>
+      <div>
+        <p class="brand-name">Proof <span>&amp;</span> Pace</p>
+        <p class="brand-sub">Math Practice Lab · Alg 1 → Precalc → AMC/MAO</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab is-active" role="tab" id="tab-practice" aria-selected="true" aria-controls="view-practice" data-view="practice">Practice</button>
+      <button class="tab" role="tab" id="tab-progress" aria-selected="false" aria-controls="view-progress" data-view="progress">Progress</button>
+    </nav>
+
+    <button class="hood-toggle" id="hood-toggle" type="button" aria-expanded="false" aria-controls="hood">
+      <span class="hood-braces" aria-hidden="true">{ }</span> JS Under the Hood
+    </button>
+  </header>
+
+  <main id="main">
+    <!-- ======================== PRACTICE VIEW ======================== -->
+    <section class="view view-practice is-active" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+
+      <!-- Left column: filters -->
+      <aside class="panel filters" id="filters" aria-label="Practice settings">
+        <h2 class="panel-title">Mode</h2>
+        <div class="segmented" role="group" aria-label="Practice mode">
+          <button type="button" class="seg is-active" data-mode="classroom" aria-pressed="true">Classroom</button>
+          <button type="button" class="seg" data-mode="competition" aria-pressed="false">Competition</button>
+        </div>
+        <p class="mode-note" id="mode-note">Untimed. Accuracy first, with step-by-step strategy breakdowns.</p>
+
+        <h2 class="panel-title">Course track</h2>
+        <div class="track-list" id="track-list" role="group" aria-label="Course track">
+          <button type="button" class="track-chip is-active" data-track="all" aria-pressed="true"><span class="dot dot-all"></span>All tracks</button>
+          <button type="button" class="track-chip" data-track="alg1" aria-pressed="false"><span class="dot dot-alg1"></span>Algebra 1</button>
+          <button type="button" class="track-chip" data-track="geo" aria-pressed="false"><span class="dot dot-geo"></span>Geometry</button>
+          <button type="button" class="track-chip" data-track="alg2" aria-pressed="false"><span class="dot dot-alg2"></span>Algebra 2</button>
+          <button type="button" class="track-chip" data-track="precalc" aria-pressed="false"><span class="dot dot-precalc"></span>Precalculus</button>
+          <button type="button" class="track-chip" data-track="comp" aria-pressed="false"><span class="dot dot-comp"></span>Competition · AMC/MAO</button>
+        </div>
+
+        <h2 class="panel-title">Level</h2>
+        <div class="segmented segmented-3" id="level-toggle" role="group" aria-label="Honors toggle">
+          <button type="button" class="seg is-active" data-level="all" aria-pressed="true">All</button>
+          <button type="button" class="seg" data-level="standard" aria-pressed="false">Standard</button>
+          <button type="button" class="seg seg-honors" data-level="honors" aria-pressed="false">Honors</button>
+        </div>
+        <p class="pool-count" id="pool-count" aria-live="polite"></p>
+
+        <div class="shortcuts" aria-label="Keyboard shortcuts">
+          <h2 class="panel-title">Keys</h2>
+          <ul>
+            <li><kbd>/</kbd> focus answer</li>
+            <li><kbd>Enter</kbd> check answer</li>
+            <li><kbd>N</kbd> next problem</li>
+            <li><kbd>C</kbd> compare approaches</li>
+            <li><kbd>S</kbd> start / stop timer</li>
+            <li><kbd>U</kbd> JS under the hood</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Center column: the problem -->
+      <div class="stage">
+        <!-- Session summary (shown when the timer hits 0:00) -->
+        <section class="summary" id="summary" hidden aria-labelledby="summary-title">
+          <div class="summary-head">
+            <p class="eyebrow">Time! · Competition session over</p>
+            <h2 id="summary-title">Final score <span id="summary-score">0</span></h2>
+            <p class="summary-best" id="summary-best"></p>
+          </div>
+          <dl class="summary-stats">
+            <div><dt>Correct</dt><dd id="summary-correct">0</dd></div>
+            <div><dt>Attempted</dt><dd id="summary-attempted">0</dd></div>
+            <div><dt>Accuracy</dt><dd id="summary-accuracy">0%</dd></div>
+            <div><dt>Best streak</dt><dd id="summary-streak">0</dd></div>
+          </dl>
+          <div class="summary-missed">
+            <h3>Missed problems</h3>
+            <ol id="summary-missed-list"></ol>
+          </div>
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary" id="beat-score">Try to beat it</button>
+            <button type="button" class="btn" id="review-missed">Review missed in Classroom</button>
+          </div>
+        </section>
+
+        <article class="problem-card" id="problem-card" aria-labelledby="problem-number">
+          <header class="problem-head">
+            <p class="problem-number" id="problem-number">No. 1</p>
+            <div class="badges" id="badges"></div>
+          </header>
+
+          <p class="problem-topic" id="problem-topic"></p>
+          <p class="problem-prompt" id="problem-prompt"></p>
+
+          <!-- katex.render() draws into this box -->
+          <div class="problem-box" id="problem-box" aria-live="polite"></div>
+
+          <details class="escape-note" id="escape-note">
+            <summary><span aria-hidden="true">\\</span> JS escaping note</summary>
+            <div class="escape-body">
+              <p class="escape-row"><span class="escape-label">In problems.js</span><code id="escape-source"></code></p>
+              <p class="escape-row"><span class="escape-label">KaTeX receives</span><code id="escape-received"></code></p>
+              <p class="escape-why">In a JavaScript string the backslash starts an escape: <code>"\theta"</code> becomes a <em>tab</em> + <code>heta</code>, and <code>"\frac"</code> becomes a form-feed. Writing <code>\\</code> stores one real backslash, which is what KaTeX needs.</p>
+            </div>
+          </details>
+        </article>
+
+        <!-- One <form> handles BOTH the button click and the Enter key -->
+        <form class="answer-form" id="answer-form" autocomplete="off" novalidate>
+          <label class="answer-label" for="answer-input">Your answer</label>
+          <div class="answer-row">
+            <input class="answer-input" id="answer-input" name="answer" type="text" inputmode="text"
+                   placeholder="e.g. 14, -4/5, 5sqrt(3), 6pi" aria-describedby="feedback answer-hint">
+            <button class="btn btn-primary" id="check-btn" type="submit">Check Answer</button>
+          </div>
+          <p class="answer-hint" id="answer-hint">Fractions, decimals, <code>sqrt( )</code> and <code>pi</code> are all accepted.</p>
+
+          <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+
+          <div class="form-actions">
+            <button type="button" class="btn" id="compare-btn" aria-expanded="false" aria-controls="approaches">Compare Approaches</button>
+            <button type="button" class="btn btn-ghost" id="next-btn">Next problem →</button>
+          </div>
+        </form>
+
+        <!-- Multi-Approach Strategy Coach -->
+        <section class="approaches" id="approaches" hidden aria-labelledby="approaches-title">
+          <header class="approaches-head">
+            <h2 id="approaches-title">Compare Approaches</h2>
+            <p>Several valid methods, ranked by speed and by how many error traps they avoid.</p>
+          </header>
+          <div class="approach-grid" id="approach-grid"></div>
+          <div class="why-optimal" id="why-optimal"></div>
+        </section>
+      </div>
+
+      <!-- Right column: timer + live score -->
+      <aside class="side">
+        <section class="panel timer-panel" id="timer-panel" aria-labelledby="timer-title">
+          <div class="timer-top">
+            <h2 class="panel-title" id="timer-title">Competition clock</h2>
+            <label class="duration">
+              <span class="visually-hidden">Session length</span>
+              <select id="duration-select">
+                <option value="60">1 min</option>
+                <option value="180">3 min</option>
+                <option value="300" selected>5 min</option>
+                <option value="600">10 min</option>
+              </select>
+            </label>
+          </div>
+          <p class="timer-display" id="timer-display" aria-live="off">5:00</p>
+          <p class="timer-status" id="timer-status">Switch to Competition mode to race the clock.</p>
+          <div class="timer-controls">
+            <button type="button" class="btn btn-primary" id="start-btn">Start</button>
+            <button type="button" class="btn" id="stop-btn">Stop</button>
+            <button type="button" class="btn" id="reset-btn">Reset</button>
+          </div>
+        </section>
+
+        <section class="panel scoreboard" id="scoreboard" aria-labelledby="score-title">
+          <h2 class="panel-title" id="score-title">This session</h2>
+          <div class="score-grid">
+            <div class="stat stat-score"><span class="stat-label">Score</span><span class="stat-value" id="stat-score">0</span></div>
+            <div class="stat"><span class="stat-label">Streak</span><span class="stat-value" id="stat-streak">0</span></div>
+            <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-value" id="stat-accuracy">—</span></div>
+            <div class="stat"><span class="stat-label">Solved</span><span class="stat-value" id="stat-solved">0 / 0</span></div>
+          </div>
+          <div class="accuracy-bar" aria-hidden="true"><span id="accuracy-fill"></span></div>
+          <p class="score-foot"><span>Best streak <strong id="stat-best-streak">0</strong></span><span>High score <strong id="stat-high">0</strong></span></p>
+        </section>
+      </aside>
+    </section>
+
+    <!-- =========================== PROGRESS ========================== -->
+    <section class="view view-progress" id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
+      <header class="view-head">
+        <p class="eyebrow">Saved in this browser (localStorage)</p>
+        <h1>Progress</h1>
+      </header>
+      <div class="progress-grid">
+        <section class="panel">
+          <h2 class="panel-title">Accuracy by track (first attempts)</h2>
+          <div id="track-stats"></div>
+        </section>
+        <section class="panel">
+          <h2 class="panel-title">Records</h2>
+          <dl class="records" id="records"></dl>
+          <button type="button" class="btn btn-danger" id="reset-stats">Reset Stats</button>
+        </section>
+        <section class="panel progress-history">
+          <h2 class="panel-title">Recent problems</h2>
+          <ol class="history" id="history"></ol>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== JS UNDER THE HOOD DRAWER ===================== -->
+  <aside class="hood" id="hood" aria-label="JS Under the Hood" aria-hidden="true">
+    <header class="hood-head">
+      <div>
+        <p class="eyebrow">Live source · <span id="hood-file">app.js</span></p>
+        <h2 id="hood-title">katex.render()</h2>
+      </div>
+      <button type="button" class="hood-close" id="hood-close" aria-label="Close drawer">×</button>
+    </header>
+    <div class="hood-tabs" id="hood-tabs" role="group" aria-label="Choose a feature"></div>
+    <p class="hood-desc" id="hood-desc"></p>
+    <pre class="hood-code"><code id="hood-code"></code></pre>
+    <p class="hood-foot">This is the real function running on this page, read with <code>fn.toString()</code>.</p>
+  </aside>
+
+  <footer class="site-footer">
+    <p>Built with Vanilla JavaScript + KaTeX · Static files only, deployable on GitHub Pages</p>
+  </footer>
+
+  <!-- Plain scripts, loaded in order. defer = run after the HTML is parsed. -->
+  <script defer src="js/problems.js"></script>
+  <script defer src="js/timer.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
